@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="status-ui" content="homelab-static">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#060b16">
+  <meta name="description" content="Homelab-Status — öffentliche, schreibgeschützte Systemübersicht mit echten Gatus-Messwerten vom homelabpi.">
+  <title>Homelab-Status</title>
+  <link rel="icon" href="/_status-ui/favicon.ico" sizes="any">
+  <link rel="icon" href="/_status-ui/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/_status-ui/apple-touch-icon.png">
+  <script>try{if(localStorage.getItem('signal-theme')==='light')document.documentElement.dataset.theme='light';}catch{}</script>
+  <link rel="stylesheet" href="/_status-ui/styles.css?v=pi-1">
+  <link rel="stylesheet" href="/_status-ui/health.css?v=pi-1">
+  <script type="module" src="/_status-ui/app.js?v=pi-1"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div><div class="spot"></div><canvas id="constellation"></canvas></div>
+  <a class="skip-link" href="#monitor-grid">Direkt zu den Diensten</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand calm-brand" href="/status/home" aria-label="Homelab-Status, Übersicht">
+        <img class="brand-logo" src="/_status-ui/favicon.svg" width="34" height="34" alt="">
+        <span class="brand-wordmark">home<span class="brand-tld">lab</span></span><span class="brand-divider" aria-hidden="true">/</span><span class="brand-product"><span>SYSTEM</span><span>STATUS</span></span>
+      </a>
+      <div class="header-actions">
+        <span id="next-refresh" class="next-refresh" aria-live="off">Abruf …</span>
+        <button id="refresh-btn" class="icon-button header-icon" type="button" aria-label="Statusdaten aktualisieren" title="Jetzt aktualisieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.4 6.4A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.6 5.6"/></svg></button>
+        <button id="motion-toggle" class="icon-button header-icon motion-toggle" type="button" aria-pressed="true" aria-label="Animationen ausschalten" title="Animationen ausschalten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 3-8 11h6l-1 7 9-12h-6z"/></svg></button>
+        <button id="theme-toggle" class="icon-button header-icon theme-toggle" type="button" aria-label="Helles Design" title="Helles Design"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
+      <span id="refresh-meter" class="refresh-meter" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <main id="app" class="console calm">
+    <section id="overall" class="hero state-unknown" aria-labelledby="overall-title">
+      <span class="hero-signal" aria-hidden="true"><i></i></span>
+      <div class="hero-copy">
+        <h1 id="overall-title">Status wird geladen</h1>
+        <p id="overall-detail">Veröffentlichte Monitor-Daten werden abgerufen.</p>
+      </div>
+      <div class="hero-meta">
+        <span id="connection-state" class="connection-state state-unknown"><span class="connection-dot" aria-hidden="true"></span>Verbindung wird geprüft</span>
+        <span>Stand <time id="last-updated">—</time></span>
+      </div>
+    </section>
+
+    <section id="host-health" class="wyse-health" aria-label="Wyse Gesundheit"><p class="muted-placeholder">Host-Messdaten werden geladen.</p></section>
+    <section id="pi-health" class="wyse-health pi-health" aria-label="homelabpi Gesundheit"><p class="muted-placeholder">Pi-Messdaten werden geladen.</p></section>
+
+    <section class="monitors-panel" aria-labelledby="monitors-heading">
+      <div class="calm-heading">
+        <div class="calm-title"><h2 id="monitors-heading">Dienste</h2><span id="scope-counts" class="calm-count">—</span></div>
+        <div class="calm-tools">
+          <div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg><label class="sr-only" for="search">Dienste suchen</label><input id="search" type="search" placeholder="Suchen …" autocomplete="off" spellcheck="false"></div>
+          <div class="filter-buttons" role="group" aria-label="Dienste filtern"><button type="button" data-filter="all" class="is-active" aria-pressed="true">Alle</button><button type="button" data-filter="down" aria-pressed="false">Nur Störungen</button></div>
+        </div>
+      </div>
+      <div id="monitor-grid" class="service-groups" aria-busy="true">
+        <p class="loading-note"><span class="loading-indicator" aria-hidden="true"></span>Messwerte werden geladen. Es werden keine Demo-Daten angezeigt.</p>
+      </div>
+      <div id="empty-state" class="empty-state" hidden><h3>Keine passenden Dienste</h3><p>Suche ändern oder „Alle“ wählen.</p></div>
+    </section>
+
+    <section id="events" class="events-panel calm-events" aria-labelledby="events-heading" hidden>
+      <h2 id="events-heading">Meldungen</h2>
+      <div id="incidents" class="incidents"></div>
+      <div id="maintenance" class="maintenance"></div>
+    </section>
+
+    <footer class="console-footer calm-footer">
+      <div class="footer-brand">homelab <span>/ STATUS</span></div>
+
+      <details class="footer-notes"><summary>Was wird gemessen?</summary><div class="footer-note-content">
+        <p>Diese Seite zeigt nur Prüfergebnisse von Gatus (läuft auf dem homelabpi, getrennt vom Wyse) und Messwerte des Wyse – schreibgeschützt, ohne Steuerfunktionen. Ein Dienst anklicken öffnet Antwortzeit-Kurven, Statusverlauf, Zeit-Cursor und Einzelmessungen.</p>
+        <p>INT prüft im Heimnetz, EXT den öffentlichen Hostnamen – ebenfalls vom Home-Standort aus, keine zweite externe Messstelle. Sammelzustände bündeln vorhandene Prüfungen und zählen nicht extra.</p>
+        <p>24-h-Prozentwerte kommen direkt aus Gatus. Die schmalen Spuren zeigen die letzten 60 Minuten; Lücken sind fehlende Messdaten, nicht automatisch ein Ausfall. Gatus prüft jede Minute, die Seite fragt alle 30 Sekunden nach. Nach drei Minuten ohne frischen Messpunkt gilt der Zustand als unbekannt. Fällt der Wyse aus, laufen die Prüfungen weiter; nur die Wyse-Werte fehlen dann.</p>
+        <p><kbd>/</kbd> öffnet die Suche.</p>
+      </div></details>
+    </footer>
+    <noscript><div class="data-warning" role="alert"><strong>JavaScript ist deaktiviert.</strong> Der Live-Status benötigt JavaScript, um die Statusdaten abzurufen. Die Seite zeigt ohne Daten keine Gesundheitsbewertung.</div></noscript>
+  </main>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title" aria-describedby="detail-subtitle">
+    <div class="detail-dialog-top"><span class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>DIENST-DETAILS</span><button id="detail-close" class="icon-button detail-close" type="button" aria-label="Details schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="detail-heading"><h2 id="detail-title">Service-Details</h2><p id="detail-subtitle">Veröffentlichte Einzelprüfungen und verfügbare Messhistorie.</p></div>
+    <div id="detail-body" class="detail-body"></div>
+    <div class="detail-dialog-footer"><span class="read-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>Nur lesend</span><span><kbd>Esc</kbd> schließen</span></div>
+  </dialog>
+</body>
+</html>

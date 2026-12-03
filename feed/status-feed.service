@@ -1,0 +1,21 @@
+[Unit]
+Description=Statusdaten fuer die Statusoberflaeche (Gatus -> /run/status-feed)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/status-feed/feed.py
+DynamicUser=yes
+RuntimeDirectory=status-feed
+RuntimeDirectoryMode=0755
+Restart=always
+RestartSec=30
+Nice=10
+MemoryMax=64M
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

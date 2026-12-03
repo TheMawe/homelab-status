@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Logo der Statusseite: Haus (Home) mit Server-Einschub (Lab) und Puls (Status).
+       Gleiche Familie wie das Handbuch-Icon: dunkle Kachel, Blau als Marke, Grün nur als Status-LED. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#13244a"/>
+      <stop offset="1" stop-color="#060b16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.1" r="0.8">
+      <stop offset="0" stop-color="#5b95ff" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#5b95ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="led" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+  </defs>
+  <style>
+    .blink { animation: b 2.4s steps(1) infinite; }
+    @keyframes b { 0%, 70% { opacity: 1 } 70.01%, 100% { opacity: .35 } }
+    @media (prefers-reduced-motion: reduce) { .blink { animation: none } }
+  </style>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect width="64" height="64" rx="14" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#5b95ff" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M16 29v20.5a2.5 2.5 0 0 0 2.5 2.5h27a2.5 2.5 0 0 0 2.5-2.5V29" fill="#12234a" stroke="#5b95ff" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M10 31.5 32 12l22 19.5" fill="none" stroke="#7aa9ff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="21.5" y="30" width="21" height="8" rx="2" fill="#0b1630" stroke="#5b95ff" stroke-width="2"/>
+  <path d="M25 34h7" stroke="#5b95ff" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="38.2" cy="34" r="2.8" fill="#33d17a" filter="url(#led)" opacity="0.9"/>
+  <circle class="blink" cx="38.2" cy="34" r="2.2" fill="#33d17a"/>
+  <path d="M20.5 45.5h5.5l2.6-4.5 3.8 8 2.8-5 1.6 1.5h6.7" fill="none" stroke="#9cc0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
